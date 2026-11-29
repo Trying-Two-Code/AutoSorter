@@ -77,11 +77,23 @@ namespace Core.Sorter.Creator
             if (PreviousPrompts.Count == 0)
                 return PromptAmount >= 0;
 
+            int Redundance = RedundanceOfPrompt(newDatapoint);
+            if (Redundance != -1)
+            {
+                return Redundance >= PromptAmount;
+            }
+
             List<FilePromptDatapoint> Matches = PreviousDatapoints.Where(match =>
             {
                 return Path.GetDirectoryName(match.File) == newDatapoint.DirectoryName;
             }).ToList();
 
+            Debug.Assert(Matches.Count == 0);
+            return PromptAmount < 0;
+        }
+
+        private int RedundanceOfPrompt(FileInfo datapoint)
+        {
             for (int i = PreviousDatapoints.Count - 1; i >= 0; i--)
             {
                 FilePromptDatapoint data = PreviousDatapoints[i];
@@ -89,12 +101,10 @@ namespace Core.Sorter.Creator
                 {
                     //aka: how many prompts didn't happen before now
                     int NegativeIndex = PreviousDatapoints.Count - i;
-                    return NegativeIndex < PromptAmount;
+                    return NegativeIndex;
                 }
             }
-            
-            Debug.Assert(Matches.Count == 0);
-            return PromptAmount >= 0;
+            return -1; //It contains no prompt ever
         }
 
         /// <summary>
