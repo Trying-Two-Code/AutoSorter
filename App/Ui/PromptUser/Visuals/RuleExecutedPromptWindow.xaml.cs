@@ -2,14 +2,7 @@
 using Core;
 using Core.PromptUser;
 using Core.Sorter.Creator;
-using System;
-using System.Collections.Generic;
-using System.Runtime;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 
 namespace App.Ui.PromptUser.Visuals
@@ -135,13 +128,13 @@ namespace App.Ui.PromptUser.Visuals
                     LabelText = "prompt ammount: " + mySettings.promptUserAmm.ToString(),
                 },
                 new(){
-                    LabelText = "running: " + mySettings.running.ToString()
+                    LabelText = "running: " + mySettings.running.ToString(),
                 },
                 new("MutePrompts")
                 {
                     LabelText = "prompts muted: " + (mySettings.haltRuleExecutedPromptsUntil > DateTime.Now),
                     ClickHandler = new EventHandler<InterfaceItemClickArgs>(OnHaltNotificationsPressed),
-                    ChildContent = InfoInterfaceUserControls.MuteComboBox
+                    ChildContent = InfoInterfaceUserControls.MuteComboBox,
                 }
             };
             MyPromptWindow.CreateInformationInterface("Settings", SettingsInterface);
