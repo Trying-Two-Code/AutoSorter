@@ -72,15 +72,22 @@ namespace Core.Sorter.Creator
         /// <returns>Wether a fileinfo has been prompted about too much or not</returns>
         public bool RedundantPrompt(FileInfo newDatapoint)
         {
+            return RedundantPrompt(newDatapoint, PromptAmount);
+        }
+
+        public bool RedundantPrompt(FileInfo newDatapoint, int CustomPromptAmount)
+        {
             List<string> PreviousPrompts = FilePromptDatapoint.GetPromptedFiles(PreviousDatapoints);
 
             if (PreviousPrompts.Count == 0)
-                return PromptAmount >= 0;
+                return CustomPromptAmount >= 0;
 
             int Redundance = RedundanceOfPrompt(newDatapoint);
+            Debug.WriteLine($"RedundanceOfPrompt: {Redundance} CustomPromptAmount: {CustomPromptAmount}");
+            Debug.WriteLine(Redundance != -1);
             if (Redundance != -1)
             {
-                return Redundance >= PromptAmount;
+                return Redundance < CustomPromptAmount;
             }
 
             List<FilePromptDatapoint> Matches = PreviousDatapoints.Where(match =>
@@ -89,7 +96,7 @@ namespace Core.Sorter.Creator
             }).ToList();
 
             Debug.Assert(Matches.Count == 0);
-            return PromptAmount < 0;
+            return CustomPromptAmount < 0;
         }
 
         private int RedundanceOfPrompt(FileInfo datapoint)

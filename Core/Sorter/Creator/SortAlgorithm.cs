@@ -66,8 +66,6 @@ internal class SortAlgorithm
         _myRuleGenerator = new RuleGenerator(_myStrengthDetector);
         _myRuleExecuter = myRuleExecutor;
         _myFilterData = new FilterData();
-
-        SetRequiredStrength();
     }
 
     public bool IsEnabled { get; set; } = false;
@@ -98,11 +96,6 @@ internal class SortAlgorithm
 
             return DefaultRequiredStrength;
         } }
-
-    public void SetRequiredStrength()
-    {
-        
-    }
 
     /// <summary>
     /// Generates an appropriate rule and saves said rule.
@@ -181,12 +174,15 @@ internal class SortAlgorithm
         bool isInCorrectFolder = e.NewFile.DirectoryName.Contains(_myFolder);
         bool isRedundantData = false;
         if (isInCorrectFolder)
-            isRedundantData = _myFilterData.RedundantPrompt(e.NewFile);
+        {
+            int promptAmount = Math.Clamp(RequiredStrength, 1, 25);
+            Debug.WriteLine($"promptAmmount : {promptAmount}");
+            isRedundantData = _myFilterData.RedundantPrompt(e.NewFile, promptAmount);
+            Debug.WriteLine($"isRedundant : {isRedundantData}");
+        }
 
         if (isInCorrectFolder && !isRedundantData)
         {
-            SetRequiredStrength();
-
             FileMoveInfo[]? AllData = e.AllData;
             if(AllData != null)
             {
