@@ -5,11 +5,12 @@ using Core.Sorter.Test;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Core.Sorter.Settings;
 
 namespace Core;
 
 public delegate Task<PromptResponse> UITask(object sender, PromptData args);
-public delegate object GetSettingsTask(object sender, EventArgs args);
+public delegate Settings GetSettingsTask(object sender, EventArgs args);
 public delegate List<object> GetUserActionTask(object sender, EventArgs args);
 
 public class CoreAlgorithm
@@ -26,7 +27,7 @@ public class CoreAlgorithm
     public CoreAlgorithm(String path, String sourceRoot, UITask _uIEvent, GetSettingsTask _getSettings)
     {
         Sorter.Creator.PromptUser _promptUser = new Sorter.Creator.PromptUser(_uIEvent);
-        _autoSorter = new AutoSorter(path, sourceRoot, _promptUser);
+        _autoSorter = new AutoSorter(path, sourceRoot, _promptUser, _getSettings);
 
         GetUserActionTask _getUserAction = _autoSorter.SendAllDataInstance.GetUserActions;
 

@@ -277,7 +277,7 @@ namespace Core.Sorter.Test
 
                 TestMethods.Add(TestGetUserActions);
 
-                MyAutoSorter = new(MyDirectory, MyRootDirectory, new(null));
+                MyAutoSorter = new(MyDirectory, MyRootDirectory, new(null), Settings.Settings.NullSettingsTask);
                 MySortAlgorithm = new(MyDirectory);
             }
 

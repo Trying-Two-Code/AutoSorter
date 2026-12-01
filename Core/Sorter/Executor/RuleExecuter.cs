@@ -8,6 +8,7 @@ using System.Data;
 using System.Diagnostics;
 using System.Globalization;
 using static Core.Sorter.Test.TestMatchDetectors;
+using Core.Sorter.Settings;
 
 namespace Core.Sorter.Executor
 {
@@ -16,14 +17,15 @@ namespace Core.Sorter.Executor
         private RuleEditor MyRuleEditor { get; set; }
         private Creator.PromptUser? MyPromptUser { get; set; }
         private JSONDataMinipulator<FileMoveInfo> MoveHistoryJSON;
+        private GetSettingsTask MyGetSettingsTask;
 
-        public RuleExecuter(Creator.PromptUser _promptUser)
+        public RuleExecuter(Creator.PromptUser _promptUser, GetSettingsTask _MyGetSettingsTask)
         {
             MoveHistoryJSON = new JSONDataMinipulator<FileMoveInfo>("RuleExecutionHistory.json", "RuleExecutor");
             MyRuleEditor = new RuleEditor();
             AllRules = RuleEditor.GetRules();
             MyPromptUser = _promptUser;
-
+            MyGetSettingsTask = _MyGetSettingsTask;
             //TEST DETECT RULE:
             /*if (MyPromptUser != null && MyPromptUser.UIEvent != null)
             {
@@ -42,7 +44,7 @@ namespace Core.Sorter.Executor
             }*/
         }
 
-        public async void DetectExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
+        public async void DetectExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo, bool prompt = true)
         {
             PromptData data = new PromptData()
             {
@@ -62,9 +64,16 @@ namespace Core.Sorter.Executor
                 throw new NoUserPrompterException();
             }
 
-            PromptResponse promptResult = await MyPromptUser.Prompt(data);
+            if (prompt)
+            {
+                PromptResponse promptResult = await MyPromptUser.Prompt(data);
 
-            if (promptResult.MyCode == PromptResponse.Code.UserOk)
+                if (promptResult.MyCode == PromptResponse.Code.UserOk || promptResult.MyCode == PromptResponse.Code.Closed)
+                {
+                    ExecuteRule(rule, currentFileInfo);
+                }
+            }
+            else
             {
                 ExecuteRule(rule, currentFileInfo);
             }
@@ -164,7 +173,8 @@ namespace Core.Sorter.Executor
             {
                 try
                 {
-                    DetectExecuteRule(rule, file);
+                    Settings.Settings mySettings = MyGetSettingsTask(this, new());
+                    DetectExecuteRule(rule, file, !mySettings.ruleExecutedPromptsHalted);
                 } catch (NoUserPrompterException)
                 {
                     Debug.WriteLine("There was no user prompter to prompt!");
@@ -190,8 +200,17 @@ namespace Core.Sorter.Executor
                 return;
             }
 
+            TimeSpan timeout = TimeSpan.FromSeconds(3);
             while (!file.Exists)
-                await Task.Delay(100);
+            {
+                TimeSpan wait = TimeSpan.FromMilliseconds(100);
+                timeout -= wait;
+                if (timeout <= TimeSpan.MinValue)
+                {
+                    throw new TimeoutException("waited too long for a file that supposedly moved");
+                }
+                await Task.Delay(wait);
+            }
 
             await LoopThroughRules(rules, file, oldPath);
         }
@@ -209,6 +228,7 @@ namespace Core.Sorter.Executor
 
             string startPath = rule.StartPath;
             string? startDirectory = Path.GetPathRoot(startPath);
+
             if (startDirectory != null) {
                 ExecuteRuleOnFolder(rule, startDirectory);
             }

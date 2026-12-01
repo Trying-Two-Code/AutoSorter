@@ -4,6 +4,7 @@ using Core.PromptUser;
 using Core.Sorter.Creator;
 using System.Windows;
 using System.Windows.Input;
+using Core.Sorter.Settings;
 
 namespace App.Ui.PromptUser.Visuals
 {

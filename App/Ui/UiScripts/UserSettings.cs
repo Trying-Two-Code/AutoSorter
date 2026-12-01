@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text.Json;
 using Path = System.IO.Path;
+using Core.Sorter.Settings;
 
 namespace App.Ui.UiScripts;
 
@@ -135,13 +136,4 @@ public class JSONSettingsMinipulator
             "}"
             );
     }
-}
-
-public class Settings()
-{
-    public bool running { get; set; } = true;
-    public int promptUserAmm { get; set; } = 50;
-    public bool muted { get; set; } = false;
-    public DateTime haltRuleMadePromptsUntil { get; set; } = DateTime.MinValue;
-    public DateTime haltRuleExecutedPromptsUntil { get; set; } = DateTime.MinValue;
 }

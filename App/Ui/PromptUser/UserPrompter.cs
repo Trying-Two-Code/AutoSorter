@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Windows.Threading;
+using Core.Sorter.Settings;
 
 namespace App.Ui.PromptUser
 {
@@ -15,7 +16,7 @@ namespace App.Ui.PromptUser
         private RuleMadePromptWindow? MyPromptWindow;
         private readonly TimeSpan promptAmmount = new TimeSpan(0, 0, 10);
         private DateTime lastPromptTime = DateTime.MinValue;
-        private Settings mySettings;
+        private Core.Sorter.Settings.Settings mySettings;
         private Dispatcher myUiDispatcher;
         private PromptUserTest myTest = new();
 

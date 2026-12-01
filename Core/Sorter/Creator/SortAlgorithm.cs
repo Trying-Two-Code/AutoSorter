@@ -83,11 +83,11 @@ internal class SortAlgorithm
     private const int DefaultRequiredStrength = 10;
     public int RequiredStrength { get
         {
-            object? data = _myGetSettingsTask?.Invoke(this, new());
+            Settings.Settings? data = _myGetSettingsTask?.Invoke(this, new());
 
             if (data != null)
             {
-                int? dataStrength = data.GetType()?.GetProperty("promptUserAmm")?.GetValue(data) as int?;
+                int? dataStrength = data.promptUserAmm;
                 if (dataStrength != null)
                 {
                     return (int)dataStrength;

@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using Core.Sorter.Settings;
 
 namespace AutoSorter;
 
@@ -150,7 +151,7 @@ public partial class MainWindow : Window
         return await _userPrompter.HandleRequest(sender, args);
     }
 
-    public object OnGetSettingsRecieved(object sender, EventArgs args)
+    public Settings OnGetSettingsRecieved(object sender, EventArgs args)
     {
         return UserSettings.GetSettings();
     }

@@ -9,6 +9,7 @@ using System.Runtime;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
+using Core.Sorter.Settings;
 
 namespace App.Ui.PromptUser
 {

@@ -25,7 +25,8 @@ public class AutoSorter
     public AutoSorter(
         string watchRoot,
         string sourceRoot,
-        Sorter.Creator.PromptUser promptUser)
+        Sorter.Creator.PromptUser promptUser,
+        GetSettingsTask _GetSettingsTask)
     {
         Log.AppendLog(
             $"AutoSorter initializing: watch={watchRoot}, sourceRoot={sourceRoot}");
@@ -33,7 +34,7 @@ public class AutoSorter
         _fileSystem = new FileSystemManager(watchRoot);
         _clipboardWatcher = new ClipboardWatcher();
         _moveCorrelator = new MoveCorrelator(sourceRoot);
-        _ruleExecuter = new RuleExecuter(promptUser);
+        _ruleExecuter = new RuleExecuter(promptUser, _GetSettingsTask);
 
         SetCallbacks();
 
