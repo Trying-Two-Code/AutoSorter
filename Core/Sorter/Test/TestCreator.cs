@@ -44,7 +44,6 @@ namespace Core.Sorter.Test
                     return !TestMethods.Any(method =>
                     {
                         bool result = method();
-                        Debug.WriteLine("creator result: " + result);
                         _MyTimeLog.Log(method.ToString());
                         return result == false;
                     });
@@ -240,14 +239,14 @@ namespace Core.Sorter.Test
                 {
                     MyFilterData.PromptAmount = 2;
 
-                    bool take1 = MyFilterData.RedundantPrompt(new FileInfo(file.Name));
-                    MyFilterData.AddPromptHistory(file.Name, take1);
-                    bool take2 = MyFilterData.RedundantPrompt(new FileInfo(file.Name));
-                    MyFilterData.AddPromptHistory(file.Name, take2);
-                    bool take3 = MyFilterData.RedundantPrompt(new FileInfo(file.Name));
-                    MyFilterData.AddPromptHistory(file.Name, take3);
-                    bool take4 = MyFilterData.RedundantPrompt(new FileInfo(file.Name));
-                    MyFilterData.AddPromptHistory(file.Name, take4);
+                    bool take1 = MyFilterData.RedundantPrompt(new FileInfo(file.Name), 2);
+                    MyFilterData.AddPromptHistory(file.Name, !take1);
+                    bool take2 = MyFilterData.RedundantPrompt(new FileInfo(file.Name), 2);
+                    MyFilterData.AddPromptHistory(file.Name, !take2);
+                    bool take3 = MyFilterData.RedundantPrompt(new FileInfo(file.Name), 2);
+                    MyFilterData.AddPromptHistory(file.Name, !take3);
+                    bool take4 = MyFilterData.RedundantPrompt(new FileInfo(file.Name), 2);
+                    MyFilterData.AddPromptHistory(file.Name, !take4);
 
                     Debug.WriteLine($"1:{take1}2:{take2}3:{take3}4:{take4}");
 
