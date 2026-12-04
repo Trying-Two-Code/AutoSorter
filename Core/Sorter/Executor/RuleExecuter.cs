@@ -84,7 +84,6 @@ namespace Core.Sorter.Executor
         public async Task ExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
         {
             Debug.Assert(rule.ShouldMove(currentFileInfo));
-            Debug.WriteLine("executing rule");
 
             string fileName = currentFileInfo.Name;
             string fullStartPath = Path.Combine(rule.StartPath, fileName);
@@ -243,7 +242,6 @@ namespace Core.Sorter.Executor
 
         public void OnFileMove(string NewFilePath, string OldFilePath)
         {
-            Debug.WriteLine("file moved");
             Task.Run(async () =>
             {
                 await SafeLoopThroughRules(AllRules, new(NewFilePath), OldFilePath);
@@ -269,10 +267,8 @@ namespace Core.Sorter.Executor
                 await Task.Delay(wait);
             }
 
-            Debug.WriteLine("I am looping the rules now...");
-
             MatchDetectors.Rule? ExecutedRule = await LoopThroughRules(rules, file, oldPath);
-            Debug.WriteLine($"Rule was executed: |{ExecutedRule}|");
+
             if(ExecutedRule != null)
                 await ExecuteRuleOnFolder(ExecutedRule, file.DirectoryName!, true);
         }

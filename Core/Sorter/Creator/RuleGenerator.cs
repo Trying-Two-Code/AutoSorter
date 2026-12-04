@@ -47,7 +47,6 @@ namespace Core.Sorter.Creator
                 {
                     List<Param> SubsetParamList = CreateParamList(SubsetIndex, forFile);
 
-                    Debug.WriteLine($"Subset count: {SubsetParamList.Count} vs Expectations: {ExpectedCount}");
                     Debug.Assert(SubsetParamList.Count == ExpectedCount);
 
                     AllParamList.Add(SubsetParamList);

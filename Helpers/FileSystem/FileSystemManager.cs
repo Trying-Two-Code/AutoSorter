@@ -78,7 +78,6 @@ public class FileSystemManager
             string destination =
                 Path.Combine(destinationDirectory);
 
-            Debug.WriteLine($"Move from {source} to {destination}");
             File.Move(source, destination);
         }
         catch (FileNotFoundException)
