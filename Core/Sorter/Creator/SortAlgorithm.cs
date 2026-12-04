@@ -15,6 +15,7 @@ using Core.Sorter.MatchDetectors;
 using Core.Sorter.Test.Helpers;
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Core.Sorter.Creator;
 
@@ -100,7 +101,7 @@ internal class SortAlgorithm
     /// <summary>
     /// Generates an appropriate rule and saves said rule.
     /// </summary>
-    public async void ManageRules(List<FileInfo> allData, FileInfo newData, string oldPath)
+    public async Task ManageRules(List<FileInfo> allData, FileInfo newData, string oldPath)
     {
         HashSet<FileInfo> allUniqueData = allData.ToHashSet();
 
@@ -126,7 +127,7 @@ internal class SortAlgorithm
             if (response.MyCode == PromptResponse.Code.UserOk)
             {
                 //_myRuleGenerator.
-                _myRuleExecuter.OnRuleMade(newRule);
+                await _myRuleExecuter.OnRuleMade(newRule);
             }
         }
     }
@@ -157,13 +158,13 @@ internal class SortAlgorithm
 
 
     //Called when, for example, a data entry is added to userAction.json
-    public async void OnDataGained(object? sender, OnFileMoveEventArgs? e)
+    public void OnDataGained(object? sender, OnFileMoveEventArgs? e)
     {
-        if (IsEnabled)
-            HandleData(sender, e);
+        if (IsEnabled) // fire and forget
+            _ = HandleData(sender, e);
     }
 
-    private async void HandleData(object? sender, OnFileMoveEventArgs? e)
+    private async Task HandleData(object? sender, OnFileMoveEventArgs? e)
     {
         if(sender == null || e == null || e.NewFile == null || e.NewFile.DirectoryName == null)
         {
@@ -183,9 +184,12 @@ internal class SortAlgorithm
 
         if (isInCorrectFolder && !isRedundantData)
         {
+
             FileMoveInfo[]? AllData = e.AllData;
             if(AllData != null)
             {
+                _myRuleExecuter.OnFileMove(e.NewFile.FullName, e.OldPath);
+
                 List<FileInfo> AllFileInfo = FileUtility.ConvertFileMoveData(AllData);
 
                 List<FileInfo> FileInfoOfFolder = FileUtility.GetFileInfoOfFolder(e.NewFile.DirectoryName, RuleLimit);

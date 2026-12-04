@@ -92,10 +92,13 @@ public class FileSystemManager
         }
     }
 
-    public void MoveList(List<string> sourceList, string destinationDirectory)
+    public static void MoveList(List<string> sourceList, string destinationDirectory)
     {
         foreach (string source in sourceList)
-            Move(source, destinationDirectory);
+        {
+            string fullEnd = Path.Combine(destinationDirectory, Path.GetFileName(source));
+            Move(source, fullEnd);
+        }
     }
 
     public void OnError(object _, ErrorEventArgs e)

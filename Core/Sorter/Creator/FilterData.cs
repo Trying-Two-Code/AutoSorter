@@ -83,8 +83,6 @@ namespace Core.Sorter.Creator
                 return CustomPromptAmount >= 0;
 
             int Redundance = RedundanceOfPrompt(newDatapoint);
-            Debug.WriteLine($"RedundanceOfPrompt: {Redundance} CustomPromptAmount: {CustomPromptAmount}");
-            Debug.WriteLine(Redundance != -1);
             if (Redundance != -1)
             {
                 return Redundance < CustomPromptAmount;

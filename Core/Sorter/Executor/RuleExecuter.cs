@@ -1,17 +1,19 @@
-﻿//Overview: Executes on all the rules made by SortAlgorithm
-
-using Core.PromptUser;
+﻿using Core.PromptUser;
 using Core.Sorter.Creator;
+using Core.Sorter.MatchDetectors;
+using Core.Sorter.Settings;
 using Helper.FileSystem;
 using Helpers.DataGathering;
 using System.Data;
 using System.Diagnostics;
 using System.Globalization;
 using static Core.Sorter.Test.TestMatchDetectors;
-using Core.Sorter.Settings;
 
 namespace Core.Sorter.Executor
 {
+    /// <summary>
+    /// Executes on all the rules made by SortAlgorithm
+    /// </summary>
     public class RuleExecuter
     {
         private RuleEditor MyRuleEditor { get; set; }
@@ -44,54 +46,52 @@ namespace Core.Sorter.Executor
             }*/
         }
 
-        public async void DetectExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo, bool prompt = true)
+        public async Task DetectExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo, bool prompt = true)
         {
-            PromptData data = new PromptData()
-            {
-                MyPromptReason = PromptData.PromptReason.RuleExecuted,
-                PromptString = $"Rule executed on folder: {currentFileInfo.DirectoryName}",
-                ParameterInfos = rule.Parameters.Select(
-                    param => { return $"{param.FileProperty} contains: {param.PropertyContains}"; })
-                    .ToString()!,
-                FileMoveInfos = null,
-                OldRules = AllRules,
-                StartPath = rule.StartPath,
-                EndPath = rule.EndPath
-            };
-
-            if(MyPromptUser == null)
-            {
-                throw new NoUserPrompterException();
-            }
-
             if (prompt)
             {
+                if(MyPromptUser == null)
+                    throw new NoUserPrompterException();
+
+                PromptData data = new PromptData()
+                {
+                    MyPromptReason = PromptData.PromptReason.RuleExecuted,
+                    PromptString = $"Rule executed on folder: {currentFileInfo.DirectoryName}",
+                    ParameterInfos = rule.Parameters.Select(
+                        param => { return $"{param.FileProperty} contains: {param.PropertyContains}"; })
+                        .ToString()!,
+                    FileMoveInfos = null,
+                    OldRules = AllRules,
+                    StartPath = rule.StartPath,
+                    EndPath = rule.EndPath
+                };
+
                 PromptResponse promptResult = await MyPromptUser.Prompt(data);
 
-                if (promptResult.MyCode == PromptResponse.Code.UserOk || promptResult.MyCode == PromptResponse.Code.Closed)
+                if (promptResult.MyCode == PromptResponse.Code.UserOk || 
+                    promptResult.MyCode == PromptResponse.Code.Closed)
                 {
-                    ExecuteRule(rule, currentFileInfo);
+                    await ExecuteRule(rule, currentFileInfo);
                 }
-            }
-            else
+            } else
             {
-                ExecuteRule(rule, currentFileInfo);
+                await ExecuteRule(rule, currentFileInfo);
             }
         }
 
         private class NoUserPrompterException : Exception { }
 
-        public async void ExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
+        public async Task ExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
         {
             Debug.Assert(rule.ShouldMove(currentFileInfo));
+            Debug.WriteLine("executing rule");
 
             string fileName = currentFileInfo.Name;
             string fullStartPath = Path.Combine(rule.StartPath, fileName);
             string fullEndPath = Path.Combine(rule.EndPath, fileName);
 
-            MoveFile(fullStartPath, fullEndPath);
-
-            rule.ExecutionCount++;
+            if(!File.Exists(fullEndPath))
+                await MoveFile(fullStartPath, fullEndPath);
 
             FileMoveInfo ExecutedMove = new()
             {
@@ -102,25 +102,62 @@ namespace Core.Sorter.Executor
             MoveHistoryJSON.Set(ExecutedMove);
         }
 
-        public async void MoveFile(string start, string end)
+        public async Task ExecuteRule(MatchDetectors.Rule rule, List<FileInfo> allFileInfos)
+        {
+            List<string> fileNames = allFileInfos.Select(file => file.Name).ToList();
+            List<string> fullStartPaths = fileNames.Select(fileName => Path.Combine(rule.StartPath, fileName)).ToList();
+            string fullEndPath = Path.Combine(rule.EndPath);
+
+            await MoveFiles(fullStartPaths, fullEndPath);
+
+            foreach (string fullStartPath in fullStartPaths) 
+            {
+                FileMoveInfo ExecutedMove = new()
+                {
+                    OldPath = fullStartPath,
+                    NewPath = fullEndPath
+                };
+
+                MoveHistoryJSON.Set(ExecutedMove);
+            }
+        }
+
+        public async Task MoveFile(string start, string end)
         {
             await Task.Run(() =>
             {
                 FileSystemManager.Move(start, end);
             });
         }
+        public async Task MoveFiles(List<string> start, string end)
+        {
+            _ = Task.Run(() =>
+            {
+                FileSystemManager.MoveList(start, end);
+            });
+        }
 
         public void UndoExecution(FileMoveInfo UndoMove)
         {
-            Debug.Assert(File.Exists(UndoMove.NewPath));
+            if (!File.Exists(UndoMove.NewPath))
+                throw new UndoFileNotFoundException();
+            
             FileSystemManager.Move(UndoMove.NewPath, UndoMove.OldPath);
         }
+        class UndoFileNotFoundException : FileNotFoundException { }
 
         public void UndoExecution(List<FileMoveInfo> UndoMoves)
         {
             foreach(FileMoveInfo MoveInfo in UndoMoves)
             {
-                UndoExecution(MoveInfo);
+                try
+                {
+                    UndoExecution(MoveInfo);
+                }
+                catch (UndoFileNotFoundException UndoException)
+                {
+                    _ = UndoException;
+                }
             }
         }
 
@@ -148,23 +185,41 @@ namespace Core.Sorter.Executor
         /// </summary>
         /// <param name="rule">the rule to check</param>
         /// <param name="folder">the path of the folder to check</param>
-        public void ExecuteRuleOnFolder(MatchDetectors.Rule rule, string folder)
+        public async Task ExecuteRuleOnFolder(MatchDetectors.Rule rule, string folder, bool prompt = true)
         {
             const int fileLimit = 100;
             List<FileInfo> files = FileUtility.GetFileInfoOfFolder(folder, fileLimit);
-
-            foreach (FileInfo file in files)
+            List<FileInfo> ExecuteOnRules = files.Where(file =>
             {
-                if (rule.ShouldMove(file))
+                return rule.ShouldMove(file);
+            }).ToList();
+
+            if (prompt)
+            {
+                PromptData MyPromptData = new()
                 {
-                    ExecuteRule(rule, file);
-                }
+                    MyPromptReason = PromptData.PromptReason.RuleExecuted,
+                    PromptString = "A rule is going to be executed on an entire folder",
+                    ParameterInfos = string.Join("; ", rule.Parameters.Select(param => { return param.ToString(); })),
+                    OldRules = null,
+                    StartPath = rule.StartPath,
+                    EndPath = rule.EndPath
+                };
+
+                if (MyPromptUser == null)
+                    throw new NoUserPrompterException();
+
+                PromptResponse promptResponse = await MyPromptUser.Prompt(MyPromptData);
+
+                if(promptResponse.MyCode == PromptResponse.Code.UserNo) { return; }
             }
+            
+            await ExecuteRule(rule, ExecuteOnRules);
         }
 
-        public async Task LoopThroughRules(List<MatchDetectors.Rule>? rules, FileInfo file, string? oldPath)
+        public async Task<MatchDetectors.Rule?> LoopThroughRules(List<MatchDetectors.Rule>? rules, FileInfo file, string? oldPath)
         {
-            if(rules == null) return;
+            if(rules == null) return null;
 
             List<MatchDetectors.Rule> ExecuteRules = ShouldExecuteRules(rules, file.FullName, file);
 
@@ -174,19 +229,21 @@ namespace Core.Sorter.Executor
                 try
                 {
                     Settings.Settings mySettings = MyGetSettingsTask(this, new());
-                    DetectExecuteRule(rule, file, !mySettings.ruleExecutedPromptsHalted);
-                } catch (NoUserPrompterException)
+                    await DetectExecuteRule(rule, file, !mySettings.ruleExecutedPromptsHalted);
+                } 
+                catch (NoUserPrompterException)
                 {
-                    Debug.WriteLine("There was no user prompter to prompt!");
-
-                    Debug.WriteLine("Executing anyways.");
-                    ExecuteRule(rule, file);
+                    Debug.WriteLine("There was no user prompter to prompt! Executing anyways.");
+                    await ExecuteRule(rule, file);
                 }
             }
+
+            return ExecuteRules.FirstOrDefault();
         }
 
         public void OnFileMove(string NewFilePath, string OldFilePath)
         {
+            Debug.WriteLine("file moved");
             Task.Run(async () =>
             {
                 await SafeLoopThroughRules(AllRules, new(NewFilePath), OldFilePath);
@@ -212,25 +269,30 @@ namespace Core.Sorter.Executor
                 await Task.Delay(wait);
             }
 
-            await LoopThroughRules(rules, file, oldPath);
+            Debug.WriteLine("I am looping the rules now...");
+
+            MatchDetectors.Rule? ExecutedRule = await LoopThroughRules(rules, file, oldPath);
+            Debug.WriteLine($"Rule was executed: |{ExecutedRule}|");
+            if(ExecutedRule != null)
+                await ExecuteRuleOnFolder(ExecutedRule, file.DirectoryName!, true);
         }
 
         public void OnFileCreated(string NewFilePath)
         {
-            SafeLoopThroughRules(AllRules, new(NewFilePath), null);
+            _ = SafeLoopThroughRules(AllRules, new(NewFilePath), null);
         }
 
         static List<MatchDetectors.Rule>? AllRules {get; set;}
 
-        public void OnRuleMade(MatchDetectors.Rule rule)
+        public async Task OnRuleMade(MatchDetectors.Rule rule)
         {
             AllRules = RuleEditor.GetRules();
 
             string startPath = rule.StartPath;
-            string? startDirectory = Path.GetPathRoot(startPath);
+            string? startDirectory = Path.GetDirectoryName(startPath);
 
             if (startDirectory != null) {
-                ExecuteRuleOnFolder(rule, startDirectory);
+                await ExecuteRuleOnFolder(rule, startDirectory);
             }
 
             MyRuleEditor.AddRule(rule);

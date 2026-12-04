@@ -2,15 +2,12 @@ using Helper.DataGathering;
 using Helper.FileSystem;
 using Core.Sorter.Executor;
 using Core.Sorter.Creator;
-using Core.Sorter.Test;
 
 namespace Core.FileSystem;
 
 public class AutoSorter
 {
     public SendAllData SendAllDataInstance;
-
-    private readonly TestAll AutoSorterTester;
 
     private readonly FileSystemManager _fileSystem;
 
@@ -95,19 +92,19 @@ public class AutoSorter
                 // still not produce any logging or extra work.
                 if (!_moveCorrelator.IsCandidateCreated(change.Path))
                 {
-                    _ruleExecuter.OnFileCreated(change.Path);
                     break;
                 }
 
-                MoveCorrelationResult? correlated =
-                    _moveCorrelator.NotifyCreated(
-                        change.Path,
-                        TryGetSize(change.Path));
+                _ruleExecuter.OnFileCreated(change.Path);
 
+                MoveCorrelationResult? correlated =
+                _moveCorrelator.NotifyCreated(
+                    change.Path,
+                    TryGetSize(change.Path));
+                
                 if (correlated != null)
                 {
                     OnFileMove(correlated.NewPath, correlated.OldPath);
-                    _ruleExecuter.OnFileMove(correlated.NewPath, correlated.OldPath);
                 }
 
                 break;
@@ -127,7 +124,10 @@ public class AutoSorter
                         TryGetSize(change.Path));
 
                 if (correlated != null)
+                {
                     OnFileMove(correlated.NewPath, correlated.OldPath);
+                    _ruleExecuter.OnFileCreated(change.Path);
+                }
 
                 break;
             }
@@ -164,6 +164,8 @@ public class AutoSorter
         _userActionGather.appendMove(
             oldPath,
             newPath);
+
+        //_ruleExecuter.OnFileMove(newPath, oldPath);
 
         //TODO: pass all new data or send/get all data another way
         SendAllDataInstance.SendData(newPath, oldPath);

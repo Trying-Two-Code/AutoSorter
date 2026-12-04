@@ -199,6 +199,8 @@ public class MoveCorrelator
     {
         if (string.IsNullOrWhiteSpace(path))
             return false;
+        if (!Cleaner.IsClean(path))
+            return false;
 
         lock (_lock)
         {

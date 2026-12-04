@@ -42,11 +42,12 @@ namespace Core.Sorter.Creator
 
             for (int SubsetIndex = 0; SubsetIndex < SubsetCount; SubsetIndex++)
             {
-                int ExpectedCount = GetSubsetCount(SubsetIndex);
+                int ExpectedCount = Math.Min(GetSubsetCount(SubsetIndex), limit);
                 if(ExpectedCount >= minParams)
                 {
                     List<Param> SubsetParamList = CreateParamList(SubsetIndex, forFile);
 
+                    Debug.WriteLine($"Subset count: {SubsetParamList.Count} vs Expectations: {ExpectedCount}");
                     Debug.Assert(SubsetParamList.Count == ExpectedCount);
 
                     AllParamList.Add(SubsetParamList);
