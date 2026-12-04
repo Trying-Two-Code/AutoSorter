@@ -21,6 +21,8 @@ namespace Core.Sorter.Test
         {
             return !TestMethods.Any(method =>
             {
+                Debug.WriteLine($"Executor Method: {method}");
+                Debug.WriteLine($"Method Result: {method()}");
                 return method() == false;
             });
         }
@@ -30,7 +32,7 @@ namespace Core.Sorter.Test
         public static readonly string MyNewDirectory = Path.Combine(AppContext.BaseDirectory, "test\\testexecnew");
         public static MassFileCreator MyFileCreator { get; set; } = new(MyDirectory);
 
-        readonly AutoSorterTestMethod TestExecuteRule = () =>
+        private bool TestExecuteRule()
         {
             //it moves when it should move
             bool MovesWhenItShould = false;
@@ -54,7 +56,7 @@ namespace Core.Sorter.Test
 
                 MoveFile.Dispose();
 
-                myRuleExecutor.ExecuteRule(TestRule, new FileInfo(oldFilePath));
+                myRuleExecutor.ExecuteRule(TestRule, new FileInfo(oldFilePath)).Wait();
 
                 bool result = !File.Exists(oldFilePath) && File.Exists(newFilePath);
 
@@ -67,9 +69,9 @@ namespace Core.Sorter.Test
 
             //return result
             return MovesWhenItShould;
-        };
+        }
 
-        readonly AutoSorterTestMethod TestExecuteRuleOnFolder = () =>
+        private bool TestExecuteRuleOnFolder()
         {
             List<string> TestFiles = new()
             {
@@ -109,6 +111,6 @@ namespace Core.Sorter.Test
                 File.Delete(Path.Combine(MyNewDirectory, testFile));
 
             return txtInRightPlace && difInRightPlace;
-        };
+        }
     }
 }
