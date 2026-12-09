@@ -38,6 +38,29 @@ namespace App.Ui.PromptUser
 
             return decision;
         }
+        public async Task<PromptResponse> TestPrompt(PromptData promptData, RuleExecutedPromptWindow promptWindow)
+        {
+            CurrentWindow = promptWindow;
+
+            promptWindow.NewInfoWindowMade += OnNewInfoWindowMade;
+
+            MyTestData = promptData.TestData;
+
+            for (int i = 0; i < MyTestData!.actions.Count; i++)
+            {
+                TestAction action = MyTestData.actions[i];
+                MinipulatePromptWindow(action, promptWindow, CurrentWindow);
+            }
+
+            PromptResponse decision = GetDecision(promptWindow);
+
+            if (promptWindow.IsLoaded)
+            {
+                promptWindow.Close();
+            }
+
+            return decision;
+        }
 
         void MinipulatePromptWindow(
             TestAction action, 
@@ -131,6 +154,11 @@ namespace App.Ui.PromptUser
         /// be chill to force the dev to manually input buttons
         /// </summary>
         private PromptResponse GetDecision(RuleMadePromptWindow promptWindow)
+        {
+            PromptResponse result = promptWindow.GetUserInput().Result;
+            return result;
+        }
+        private PromptResponse GetDecision(RuleExecutedPromptWindow promptWindow)
         {
             PromptResponse result = promptWindow.GetUserInput().Result;
             return result;

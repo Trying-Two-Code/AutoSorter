@@ -52,12 +52,12 @@ namespace App.Ui.PromptUser
 
         public async Task<PromptResponse> TestPromptExecutedUser(PromptData promptData)
         {
-            RuleMadePromptWindow? TestPromptWindow = null;
+            RuleExecutedPromptWindow? TestPromptWindow = null;
             Task<PromptResponse>? promptUserTestTask = null;
 
             await myUiDispatcher.InvokeAsync(() =>
             {
-                TestPromptWindow = new RuleMadePromptWindow("Test Window", promptData, mySettings);
+                TestPromptWindow = new RuleExecutedPromptWindow(promptData, mySettings);
                 TestPromptWindow.Show();
 
                 promptUserTestTask = myTest.TestPrompt(promptData, TestPromptWindow);

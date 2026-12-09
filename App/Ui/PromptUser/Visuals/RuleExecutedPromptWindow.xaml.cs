@@ -13,6 +13,7 @@ namespace App.Ui.PromptUser.Visuals
     /// </summary>
     public partial class RuleExecutedPromptWindow : Window
     {
+        public EventHandler<Window> NewInfoWindowMade { get; set; }
         private PromptWindow MyPromptWindow;
         private PromptData MyPromptData;
         private Settings mySettings;
@@ -23,6 +24,7 @@ namespace App.Ui.PromptUser.Visuals
             MyPromptData = _promptData;
             mySettings = _settings;
             MyPromptWindow = new PromptWindow();
+            MyPromptWindow.NewInfoInterfaceMade += NewInfoWindowMade;
         }
 
         public async Task<PromptResponse> GetUserInput()
