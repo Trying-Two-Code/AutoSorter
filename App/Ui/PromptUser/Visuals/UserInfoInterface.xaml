@@ -21,6 +21,11 @@
                 FontSize="20"
                 FontFamily="Bahnschrift"
                 Padding="10, 10, 10, 10">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="{x:Type ListBoxItem}">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
             </ListBox>
         </StackPanel>
     </Grid>

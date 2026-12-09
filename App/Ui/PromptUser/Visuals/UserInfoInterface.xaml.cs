@@ -39,19 +39,29 @@ namespace App.Ui.PromptUser.Visuals
                 Parent.Children.Add(item.ChildContent);
             }
 
-            newTextBlock.Name = item.Name;
-            newTextBlock.Text = item.LabelText;
+            newTextBlock.Name = item?.Name;
+            newTextBlock.Text = item?.LabelText;
             MyTextBlocks.Add(newTextBlock);
 
             StyleTextBlock(newTextBlock);
 
+            System.Windows.Controls.Button? myButton = null;
+            if (item?.ButtonText != null)
+            {
+                myButton = 
+                    new System.Windows.Controls.Button() { Content = item?.ButtonText };
+
+                Parent.Children.Add(myButton);
+            }
 
             if (item?.ClickHandler != null)
             {
-                newTextBlock.MouseLeftButtonDown += (s, e) =>
+                Debug.Assert(item?.ButtonText != null && myButton != null);
+                myButton.Name = item?.Name + "_Button";
+                myButton?.Click += (s, e) =>
                 {
-                    Debug.WriteLine("PRESSED -- not working...");
-                    item.ClickHandler?.Invoke(this, new() { DataElement = item?.ChildContent });
+                    Debug.WriteLine("yo yo! clicked!");
+                    item?.ClickHandler?.Invoke(this, new() { DataElement = item?.ChildContent });
                 };
             }
 

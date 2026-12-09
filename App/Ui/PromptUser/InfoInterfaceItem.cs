@@ -28,6 +28,7 @@ namespace App.Ui.PromptUser
         }
 
         public string? LabelText { get; set; }
+        public string? ButtonText { get; set; }
         public EventHandler<InterfaceItemClickArgs>? ClickHandler { get; set; }
         public string? Description { get; set; }
         public UIElement? ChildContent { get; set; }

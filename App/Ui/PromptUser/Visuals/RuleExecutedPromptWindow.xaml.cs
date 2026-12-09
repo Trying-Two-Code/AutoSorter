@@ -5,6 +5,7 @@ using Core.Sorter.Creator;
 using System.Windows;
 using System.Windows.Input;
 using Core.Sorter.Settings;
+using System.Diagnostics;
 
 namespace App.Ui.PromptUser.Visuals
 {
@@ -105,11 +106,19 @@ namespace App.Ui.PromptUser.Visuals
 
         public void OnHaltNotificationsPressed(object? sender, InterfaceItemClickArgs e)
         {
+            Debug.WriteLine("making my way through the matrix");
             if(e.DataElement != null)
             {
                 System.Windows.Controls.ComboBox myComboBox = (System.Windows.Controls.ComboBox)e.DataElement;
-                System.Windows.Controls.TextBox SelectedItem = (System.Windows.Controls.TextBox)myComboBox.SelectionBoxItem;
-                TimeSpan? SelectedItemDataContext = (TimeSpan?)SelectedItem.DataContext;
+
+                var SelectedItem = (System.Windows.Controls.ComboBoxItem)myComboBox.SelectedItem;
+                if(SelectedItem == null)
+                {
+                    //User has not made a selection
+                    return;
+                }
+
+                TimeSpan? SelectedItemDataContext = (TimeSpan)SelectedItem.Tag;
 
                 if (SelectedItemDataContext != null)
                 {
@@ -138,8 +147,9 @@ namespace App.Ui.PromptUser.Visuals
                 new("MutePrompts")
                 {
                     LabelText = "prompts muted: " + (mySettings.haltRuleExecutedPromptsUntil > DateTime.Now),
-                    ClickHandler = new EventHandler<InterfaceItemClickArgs>(OnHaltNotificationsPressed),
+                    ClickHandler = OnHaltNotificationsPressed,
                     ChildContent = InfoInterfaceUserControls.MuteComboBox,
+                    ButtonText = "mute prompts"
                 }
             };
             MyPromptWindow.CreateInformationInterface("Settings", SettingsInterface);
