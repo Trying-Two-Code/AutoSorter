@@ -32,7 +32,6 @@ namespace App.Ui.PromptUser
         /// </summary>
         public async Task<PromptResponse> PromptUser(PromptData promptData)
         {
-            Debug.WriteLine("prompting user now.");
             lastPromptTime = DateTime.Now;
 
             switch (promptData.MyPromptReason) 

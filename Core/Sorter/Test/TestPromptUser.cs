@@ -83,7 +83,7 @@ namespace Core.Sorter.Test
                 }
             };
             PromptResponse TestFalseDataResult = myUITask(this, TestFalseData).Result;
-            bool TestFalseDataResultExpected = TestFalseDataResult.MyCode == PromptResponse.Code.UserNo;
+            bool TestFalseDataResultExpected = TestFalseDataResult.MyCode == PromptResponse.Code.UserUndo;
 
             return TestTrueDataResultExpected && TestFalseDataResultExpected;
         }

@@ -54,6 +54,8 @@ namespace Core.Sorter.Executor
                 if(MyPromptUser == null)
                     throw new NoUserPrompterException();
 
+                List<FileMoveInfo> MoveHistory = MoveHistoryJSON.Data;
+
                 PromptData data = new PromptData()
                 {
                     MyPromptReason = PromptData.PromptReason.RuleExecuted,
@@ -64,7 +66,8 @@ namespace Core.Sorter.Executor
                     FileMoveInfos = null,
                     OldRules = AllRules,
                     StartPath = rule.StartPath,
-                    EndPath = rule.EndPath
+                    EndPath = rule.EndPath,
+                    FileMoveHistory = MoveHistory
                 };
 
                 PromptResponse promptResult = await MyPromptUser.Prompt(data);
@@ -84,7 +87,6 @@ namespace Core.Sorter.Executor
 
         public async Task ExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
         {
-            Debug.WriteLine(currentFileInfo.FullName);
             Debug.Assert(rule.ShouldMove(currentFileInfo));
 
             string fileName = currentFileInfo.Name;

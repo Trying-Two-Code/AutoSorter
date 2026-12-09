@@ -46,7 +46,7 @@
                 TextWrapping="Wrap"
                 Name="MainText"
                 VerticalAlignment="Top">
-                Autosorter moved a file from blank to blank</TextBlock>
+                Autosorter moved a file from</TextBlock>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" >
                 <Button Style="{StaticResource PromptButton}"
                         Name="ok"

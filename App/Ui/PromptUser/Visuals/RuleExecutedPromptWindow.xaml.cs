@@ -94,11 +94,13 @@ namespace App.Ui.PromptUser.Visuals
 
         public void OnOtherRuleInfoClicked(object sender, RoutedEventArgs e)
         {
-            List<string> otherRuleData = new List<string>()
-            {
-                "Other Rules:",
+            List<InfoInterfaceItem> otherRuleItems = new();
+            foreach (string ruleData in MyPromptData.OldRulesData) 
+            { 
+                otherRuleItems.Add(new InfoInterfaceItem() { LabelText = ruleData });
+            }
 
-            };
+            MyPromptWindow.CreateInformationInterface("Other Rules: ", otherRuleItems);
         }
 
         public void OnHaltNotificationsPressed(object? sender, InterfaceItemClickArgs e)
