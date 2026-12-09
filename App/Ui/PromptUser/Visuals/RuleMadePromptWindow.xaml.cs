@@ -52,7 +52,6 @@ namespace App.Ui.PromptUser
 
         public void OnHaltNotificationsPressed(object? sender, InterfaceItemClickArgs e)
         {
-            Debug.WriteLine("RECIEVED");
             if (e.DataElement != null)
             {
                 try

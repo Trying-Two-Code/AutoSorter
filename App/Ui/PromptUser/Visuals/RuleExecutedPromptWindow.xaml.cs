@@ -30,19 +30,19 @@ namespace App.Ui.PromptUser.Visuals
             return await MyPromptWindow.MyTaskResult.Task;
         }
 
-        private void ok_Click(object sender, RoutedEventArgs e)
+        public void OnYesPressed(object sender, RoutedEventArgs e)
         {
             MyPromptWindow.DecisionMade(PromptResponse.ResponseOk);
             Close();
         }
 
-        private void Undo_Click(object sender, RoutedEventArgs e)
+        public void OnUndoClick(object sender, RoutedEventArgs e)
         {
             MyPromptWindow.DecisionMade(PromptResponse.ResponseUndo);
             Close();
         }
 
-        private void OnRuleInfoClicked(object sender, RoutedEventArgs e)
+        public void OnRuleInfoClicked(object sender, RoutedEventArgs e)
         {
             List<InfoInterfaceItem> newRuleInformation = new()
             {
@@ -58,7 +58,7 @@ namespace App.Ui.PromptUser.Visuals
             MyPromptWindow.CreateInformationInterface("Rule Executed", newRuleInformation);
         }
         
-        private void OnHistoryClicked(object sender, RoutedEventArgs e)
+        public void OnHistoryClicked(object sender, RoutedEventArgs e)
         {
             List<InfoInterfaceItem> historyInformation = new()
             {
@@ -90,7 +90,7 @@ namespace App.Ui.PromptUser.Visuals
             MyPromptWindow.CreateInformationInterface("File Movement History", historyInformation);
         }
 
-        private void OnOtherRuleInfoClicked(object sender, RoutedEventArgs e)
+        public void OnOtherRuleInfoClicked(object sender, RoutedEventArgs e)
         {
             List<string> otherRuleData = new List<string>()
             {
@@ -118,7 +118,7 @@ namespace App.Ui.PromptUser.Visuals
             }
         }
 
-        private void OnSettingsClicked(object sender, RoutedEventArgs e)
+        public void OnSettingsClicked(object sender, RoutedEventArgs e)
         {
             List<InfoInterfaceItem> SettingsInterface = new()
             {

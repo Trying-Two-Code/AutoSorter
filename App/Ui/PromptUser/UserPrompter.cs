@@ -37,18 +37,38 @@ namespace App.Ui.PromptUser
 
             switch (promptData.MyPromptReason) 
             {
-                case PromptData.PromptReason.Test:
-                    return await TestPromptUser(promptData);
+                case PromptData.PromptReason.TestRuleCreated:
+                    return await TestPromptGeneratedUser(promptData);
+                case PromptData.PromptReason.TestRuleExecuted:
+                    return await TestPromptExecutedUser(promptData);
                 case PromptData.PromptReason.RuleCreated:
                     return await CreateRuleCreatedPrompt(promptData);
                 case PromptData.PromptReason.RuleExecuted:
                     return await CreateRuleExecutedPrompt(promptData);
                 default:
-                    return await TestPromptUser(promptData);
+                    return await TestPromptGeneratedUser(promptData);
             }
         }
 
-        public async Task<PromptResponse> TestPromptUser(PromptData promptData)
+        public async Task<PromptResponse> TestPromptExecutedUser(PromptData promptData)
+        {
+            RuleMadePromptWindow? TestPromptWindow = null;
+            Task<PromptResponse>? promptUserTestTask = null;
+
+            await myUiDispatcher.InvokeAsync(() =>
+            {
+                TestPromptWindow = new RuleMadePromptWindow("Test Window", promptData, mySettings);
+                TestPromptWindow.Show();
+
+                promptUserTestTask = myTest.TestPrompt(promptData, TestPromptWindow);
+
+                return promptUserTestTask;
+            });
+
+            return await promptUserTestTask!;
+        }
+
+        public async Task<PromptResponse> TestPromptGeneratedUser(PromptData promptData)
         {
             RuleMadePromptWindow? TestPromptWindow = null;
             Task<PromptResponse>? promptUserTestTask = null;

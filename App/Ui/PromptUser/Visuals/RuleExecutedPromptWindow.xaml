@@ -52,7 +52,7 @@
                         Name="ok"
                         Background="LightGreen"
                         VerticalAlignment="Bottom"
-                        Click="ok_Click">
+                        Click="OnYesPressed">
                     ok
                 </Button>
                 <Separator Opacity="0" Width="30"></Separator>
@@ -61,7 +61,7 @@
                         Background="LightSalmon"
                         VerticalAlignment="Bottom"
                         Width="40"
-                        Click="Undo_Click">
+                        Click="OnUndoClick">
                     undo
                 </Button>
             </StackPanel>

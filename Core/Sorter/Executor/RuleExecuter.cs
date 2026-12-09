@@ -20,6 +20,7 @@ namespace Core.Sorter.Executor
         private Creator.PromptUser? MyPromptUser { get; set; }
         private JSONDataMinipulator<FileMoveInfo> MoveHistoryJSON;
         private GetSettingsTask MyGetSettingsTask;
+        public Mutex FilesMovingMutex = new(false, "Global\\RuleExecutorFileMoving");
 
         public RuleExecuter(Creator.PromptUser _promptUser, GetSettingsTask _MyGetSettingsTask)
         {
@@ -83,6 +84,7 @@ namespace Core.Sorter.Executor
 
         public async Task ExecuteRule(MatchDetectors.Rule rule, FileInfo currentFileInfo)
         {
+            Debug.WriteLine(currentFileInfo.FullName);
             Debug.Assert(rule.ShouldMove(currentFileInfo));
 
             string fileName = currentFileInfo.Name;

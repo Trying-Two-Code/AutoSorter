@@ -1,4 +1,5 @@
-﻿using Core;
+﻿using App.Ui.PromptUser.Visuals;
+using Core;
 using Core.PromptUser;
 using Core.Sorter.Test;
 using System;
@@ -25,40 +26,7 @@ namespace App.Ui.PromptUser
             for (int i = 0; i < MyTestData!.actions.Count; i++)
             {
                 TestAction action = MyTestData.actions[i];
-
-                switch (action)
-                {
-                    case (TestAction.ClickYes):
-                        promptWindow.OnYesPressed(this, EventArgs.Empty);
-                        break;
-
-                    case (TestAction.ClickNo):
-                        promptWindow.OnNoPressed(this, EventArgs.Empty);
-                        break;
-
-                    case (TestAction.ClickNewRuleInfo):
-                        promptWindow.OnNewRuleInfoClicked(this, null);
-                        break;
-
-                    case (TestAction.ClickFileInfo):
-                        promptWindow.OnFileInfoClicked(this, null);
-                        break;
-
-                    case (TestAction.ClickOldRuleInfo):
-                        promptWindow.OnOldRuleInfoClicked(this, null);
-                        break;
-
-                    case (TestAction.ClickSettings):
-                        promptWindow.OnSettingsClicked(this, null);
-                        break;
-
-                    case (TestAction.CloseActiveWindow):
-                        CurrentWindow.Close();
-                        break;
-
-                    default:
-                        throw new NonExistantTestActionException();
-                }
+                MinipulatePromptWindow(action, promptWindow, CurrentWindow);
             }
 
             PromptResponse decision = GetDecision(promptWindow);
@@ -69,6 +37,86 @@ namespace App.Ui.PromptUser
             }
 
             return decision;
+        }
+
+        void MinipulatePromptWindow(
+            TestAction action, 
+            RuleMadePromptWindow promptWindow, 
+            Window CurrentWindow)
+        {
+            switch (action)
+            {
+                case (TestAction.ClickYes):
+                    promptWindow.OnYesPressed(this, EventArgs.Empty);
+                    break;
+
+                case (TestAction.ClickNo):
+                    promptWindow.OnNoPressed(this, EventArgs.Empty);
+                    break;
+
+                case (TestAction.ClickNewRuleInfo):
+                    promptWindow.OnNewRuleInfoClicked(this, null);
+                    break;
+
+                case (TestAction.ClickFileInfo):
+                    promptWindow.OnFileInfoClicked(this, null);
+                    break;
+
+                case (TestAction.ClickOldRuleInfo):
+                    promptWindow.OnOldRuleInfoClicked(this, null);
+                    break;
+
+                case (TestAction.ClickSettings):
+                    promptWindow.OnSettingsClicked(this, null);
+                    break;
+
+                case (TestAction.CloseActiveWindow):
+                    CurrentWindow.Close();
+                    break;
+
+                default:
+                    throw new NonExistantTestActionException();
+            }
+        }
+
+        void MinipulatePromptWindow(
+            TestAction action,
+            RuleExecutedPromptWindow promptWindow,
+            Window CurrentWindow)
+        {
+            switch (action)
+            {
+                case (TestAction.ClickYes):
+                    promptWindow.OnYesPressed(this, null);
+                    break;
+
+                case (TestAction.ClickNo):
+                    promptWindow.OnUndoClick(this, null);
+                    break;
+
+                case (TestAction.ClickNewRuleInfo):
+                    promptWindow.OnRuleInfoClicked(this, null);
+                    break;
+
+                case (TestAction.ClickFileInfo):
+                    promptWindow.OnHistoryClicked(this, null);
+                    break;
+
+                case (TestAction.ClickOldRuleInfo):
+                    promptWindow.OnOtherRuleInfoClicked(this, null);
+                    break;
+
+                case (TestAction.ClickSettings):
+                    promptWindow.OnSettingsClicked(this, null);
+                    break;
+
+                case (TestAction.CloseActiveWindow):
+                    CurrentWindow.Close();
+                    break;
+
+                default:
+                    throw new NonExistantTestActionException();
+            }
         }
 
         private Window? CurrentWindow { get; set; }

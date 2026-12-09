@@ -96,7 +96,7 @@ namespace Core.Sorter.Test
             };
 
             Debug.WriteLine("before");
-            myRuleExecutor.ExecuteRuleOnFolder(TestRule, TestDirectoryName, false);
+            myRuleExecutor.ExecuteRuleOnFolder(TestRule, TestDirectoryName, false).Wait();
             Debug.WriteLine("after");
 
             bool txtInRightPlace = !File.Exists(Path.Combine(MyDirectory, TestFiles[0])) && 

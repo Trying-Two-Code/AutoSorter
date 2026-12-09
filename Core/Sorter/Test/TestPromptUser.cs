@@ -14,7 +14,8 @@ namespace Core.Sorter.Test
         public TestPromptUser(UITask uiTask)
         {
             myUITask = uiTask;
-            TestMethods.Add(TestPrompt);
+            TestMethods.Add(TestCreatedPrompt);
+            TestMethods.Add(TestExecutePrompt);
         }
 
         public bool TestsAllSucceed()
@@ -25,11 +26,12 @@ namespace Core.Sorter.Test
             });
         }
 
-        bool TestPrompt()
+        bool TestCreatedPrompt()
         {
             PromptData nullData = PromptData.nullPrompt;
 
             PromptData TestTrueData = nullData.defaultPrompt;
+            TestTrueData.MyPromptReason = PromptData.PromptReason.TestRuleCreated;
             TestTrueData.TestData = new TestData()
             {
                 actions = new List<TestAction>()
@@ -41,6 +43,7 @@ namespace Core.Sorter.Test
             bool TestTrueDataResultExpected = TestTrueDataResult.MyCode == PromptResponse.Code.UserOk;
 
             PromptData TestFalseData = nullData.defaultPrompt;
+            TestFalseData.MyPromptReason = PromptData.PromptReason.TestRuleCreated;
             TestFalseData.TestData = new TestData()
             {
                 actions = new List<TestAction>()
@@ -52,6 +55,37 @@ namespace Core.Sorter.Test
             bool TestFalseDataResultExpected = TestFalseDataResult.MyCode == PromptResponse.Code.UserNo;
 
             return TestFalseDataResultExpected && TestTrueDataResultExpected;
+        }
+
+        bool TestExecutePrompt()
+        {
+            PromptData nullData = PromptData.nullPrompt;
+
+            PromptData TestTrueData = nullData.defaultPrompt;
+            TestTrueData.MyPromptReason = PromptData.PromptReason.TestRuleExecuted;
+            TestTrueData.TestData = new TestData()
+            {
+                actions = new List<TestAction>()
+                {
+                    TestAction.ClickYes
+                }
+            };
+            PromptResponse TestTrueDataResult = myUITask(this, TestTrueData).Result;
+            bool TestTrueDataResultExpected = TestTrueDataResult.MyCode == PromptResponse.Code.UserOk;
+
+            PromptData TestFalseData = nullData.defaultPrompt;
+            TestFalseData.MyPromptReason = PromptData.PromptReason.TestRuleExecuted;
+            TestFalseData.TestData = new TestData()
+            {
+                actions = new List<TestAction>()
+                {
+                    TestAction.ClickNo
+                }
+            };
+            PromptResponse TestFalseDataResult = myUITask(this, TestFalseData).Result;
+            bool TestFalseDataResultExpected = TestFalseDataResult.MyCode == PromptResponse.Code.UserNo;
+
+            return TestTrueDataResultExpected && TestFalseDataResultExpected;
         }
     }
 

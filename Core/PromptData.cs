@@ -45,7 +45,7 @@ namespace Core
             {
                 return new PromptData()
                 {
-                    MyPromptReason = PromptReason.Test,
+                    MyPromptReason = PromptReason.Default,
                     PromptString = "Create a rule? No info provided.",
                     ParameterInfos = "",
                     FileMoveInfos = new(),
@@ -73,7 +73,9 @@ namespace Core
         }
 
         public enum PromptReason {
-            Test,
+            Default,
+            TestRuleCreated,
+            TestRuleExecuted,
             RuleCreated,
             RuleExecuted
         }
